@@ -30,6 +30,8 @@ button:hover{background:#eee;color:#111}
 #count{font-size:3.5rem;min-width:76px}
 #loveReply{font-size:1.45rem;margin-top:26px;opacity:0;transition:opacity .8s;color:#e7dce4}
 #loveReply.show{opacity:1}
+#countdown{font-size:4rem;color:#fff;margin-top:22px;min-height:1.2em;opacity:0;transition:opacity .5s;text-shadow:0 0 18px #d9d4e8}
+#surpriseText{display:none;font-family:Arial,sans-serif;font-size:clamp(2rem,9vw,3.2rem);letter-spacing:.28em;color:#fff;margin-top:22px;text-shadow:0 0 22px #fff;animation:pageIn 1.5s ease both}
 #videoPage{background:#000}
 #videoStage{position:relative;width:min(82vw,470px);aspect-ratio:3/4;display:grid;place-items:center;z-index:2}
 #frameImage{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:3;pointer-events:none}
@@ -84,6 +86,8 @@ button:hover{background:#eee;color:#111}
     <button id="plusBtn" aria-label="Нэмэх">+</button>
   </div>
   <p id="loveReply">Би тэгвэл 2 дахин илүү хайртай.</p>
+  <div id="countdown" aria-live="polite"></div>
+  <div id="surpriseText">SURPRISE</div>
 </section>
 
 <section id="videoPage" class="page center">
@@ -139,15 +143,39 @@ noBtn.addEventListener('click',()=>{
 document.getElementById('yesBtn').addEventListener('click',()=>showPage('counterPage'));
 
 let count=0;
+let countdownStarted=false;
 document.getElementById('minusBtn').addEventListener('click',()=>{});
 document.getElementById('plusBtn').addEventListener('click',()=>{
+  if(countdownStarted)return;
   if(count<5)count++;
+
   if(count===5){
+    countdownStarted=true;
     document.getElementById('count').textContent='∞';
     document.getElementById('loveReply').classList.add('show');
     document.getElementById('minusBtn').style.opacity='.25';
     document.getElementById('plusBtn').style.opacity='.25';
-  }else document.getElementById('count').textContent=count;
+
+    const countdown=document.getElementById('countdown');
+    const surprise=document.getElementById('surpriseText');
+    let seconds=4;
+    countdown.textContent=seconds;
+    countdown.style.opacity='1';
+
+    const timer=setInterval(()=>{
+      seconds--;
+      if(seconds>=0){
+        countdown.textContent=seconds;
+      }else{
+        clearInterval(timer);
+        countdown.style.display='none';
+        surprise.style.display='block';
+        setTimeout(()=>showPage('videoPage'),1800);
+      }
+    },1000);
+  }else{
+    document.getElementById('count').textContent=count;
+  }
 });
 
 const video=document.getElementById('revealVideo');
